@@ -113,6 +113,7 @@ data/           the six FinBase PDFs
 ```
 
 ## Limitations and future improvements
+- **Over-cautious abstention (1 of 29 in the final run).** FD-4 ("When is TDS deducted on FD interest?") passed with k=4 but the model answered "not found" with k=6, even though the right chunk was retrieved (best distance 0.43). The system fails safe, by refusing instead of guessing, but a re-ranker that passes fewer, sharper chunks, or a second attempt when retrieval is confident but the model abstains, would fix this.
 - **Tables** are extracted cell by cell; the LLM reads them correctly in testing, but converting them into row sentences (or using pdfplumber) would make retrieval of table values more reliable.
 - **The FAQ answers cite "Section 4.2" for foreclosure** while the policy text has it in Section 6.2. The assistant cites the actual chunk it used, but a production system should flag such inconsistencies in the source documents.
 - Add a **cross-encoder re-ranker**, tune the relevance threshold on a larger labelled set, and add an LLM-as-judge groundedness score next to the numeric check.
