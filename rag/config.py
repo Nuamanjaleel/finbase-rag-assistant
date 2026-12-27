@@ -36,4 +36,6 @@ MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", 0.62))  # cosine distance gate fo
 
 # LLM
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# Used automatically when the main model hits the free-tier rate limit (it has its own limit).
+GROQ_FALLBACK_MODEL = os.getenv("GROQ_FALLBACK_MODEL", "openai/gpt-oss-20b")
 HISTORY_TURNS = 3               # previous Q/A pairs used to rewrite follow-up questions

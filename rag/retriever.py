@@ -1,7 +1,26 @@
 """Step 6 - Hybrid retrieval: vector search + BM25, merged with Reciprocal Rank Fusion (RRF),
 plus a relevance gate so irrelevant context never reaches the LLM."""
+import re
+
 from .bm25 import BM25
 from .config import CANDIDATES, MAX_DISTANCE, RRF_K, TOP_K
+
+# Customers type short forms ("FD", "PL"); the small embedding model barely understands them,
+# so the query is expanded before search. The original wording is kept as well.
+ABBREVIATIONS = {
+    "fd": "fixed deposit", "fds": "fixed deposits", "rd": "recurring deposit",
+    "pl": "personal loan", "emi": "EMI equated monthly instalment", "cc": "credit card",
+    "kyc": "KYC know your customer", "tds": "TDS tax deducted at source",
+    "mad": "minimum amount due", "atm": "ATM", "upi": "UPI",
+    "sr": "senior", "a/c": "account", "acc": "account", "amt": "amount", "min": "minimum",
+}
+_WORD = re.compile(r"[A-Za-z/]+")
+
+
+def expand_query(query: str) -> str:
+    extra = [ABBREVIATIONS[w.lower()] for w in _WORD.findall(query)
+             if w.lower() in ABBREVIATIONS and ABBREVIATIONS[w.lower()].lower() != w.lower()]
+    return f"{query} ({'; '.join(dict.fromkeys(extra))})" if extra else query
 
 
 class Retriever:
@@ -18,6 +37,7 @@ class Retriever:
     def retrieve(self, query: str, k: int = TOP_K, mode: str = "hybrid") -> dict:
         """Return {"chunks": [...], "best_distance": float, "relevant": bool}.
         mode: "vector", "bm25" or "hybrid"."""
+        query = expand_query(query)
         vec = self._vector(query, CANDIDATES)
         best_distance = vec[0][1] if vec else 1.0
         distances = dict(vec)

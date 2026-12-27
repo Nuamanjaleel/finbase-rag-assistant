@@ -42,3 +42,10 @@ def test_bm25_finds_exact_financial_terms():
     bm = BM25([c["text"] for c in CHUNKS])
     best = CHUNKS[bm.top("interest on unpaid credit card balance 3.49% per month", 1)[0][0]]
     assert best["metadata"]["source"] == "sample_3.pdf"
+
+
+def test_query_expansion_handles_abbreviations():
+    from rag.retriever import expand_query
+    q = expand_query("What is the minimum amount to open an FD?")
+    assert "fixed deposit" in q and q.startswith("What is the minimum amount to open an FD?")
+    assert expand_query("How do refunds work?") == "How do refunds work?"
