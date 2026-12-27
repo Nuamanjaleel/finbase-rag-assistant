@@ -1,9 +1,12 @@
 """Step 1 - Load the six FinBase PDFs page by page with pypdf."""
+import logging
 from pathlib import Path
 
 from pypdf import PdfReader
 
 from .config import CATEGORIES, DATA_DIR
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)  # the PDFs have a harmless xref warning
 
 
 def load_pdf(path: Path) -> list[dict]:

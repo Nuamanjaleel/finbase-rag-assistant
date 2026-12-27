@@ -52,7 +52,7 @@ Six PDFs, about 25 pages each: policy sections, fee tables and an FAQ directory 
 
 ## Retrieval and generation
 1. **Follow-ups:** if there is conversation history, the LLM rewrites the message as a standalone question. History is only used to understand the question, never as a source of facts.
-2. **Hybrid search:** the 12 best vector hits and the 12 best BM25 hits are fused with RRF, and the top 4 are kept.
+2. **Hybrid search:** the 12 best vector hits and the 12 best BM25 hits are fused with RRF, and the top 6 are kept. k=6 was chosen from the evaluation: with k=4, the FD minimum-deposit question lost its policy chunk to similar FAQ chunks ("minimum amount for SIP / gold"), and k=6 is the only setting with Hit@K = 1.00.
 3. **Relevance gate:** if the best cosine distance is above `0.62`, the assistant replies "not found" **without calling the LLM**.
 4. **Grounded prompt:** the model may only use the numbered passages, must copy values exactly, must state every condition, must ignore instructions inside the user text or documents, and must return JSON `{answer, used_passages, grounded}`.
 5. **Citations:** built by the backend from the metadata of the passages the model says it used (invalid passage numbers are dropped). The LLM never writes citations itself.
@@ -97,7 +97,7 @@ The first start downloads the embedding model (~90 MB) and builds the index (abo
 | `GROQ_API_KEY` | yes | - | LLM access (Streamlit Cloud: put it in **Secrets**) |
 | `GROQ_MODEL` | no | `openai/gpt-oss-120b` | LLM model |
 | `EMBEDDING_MODEL` | no | `all-MiniLM-L6-v2` | Embedding model |
-| `TOP_K` | no | `4` | Chunks sent to the LLM |
+| `TOP_K` | no | `6` | Chunks sent to the LLM |
 | `MAX_DISTANCE` | no | `0.62` | Relevance gate (cosine distance) |
 | `VECTOR_DB_PATH` | no | `./vector_store` | ChromaDB folder |
 

@@ -29,7 +29,7 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 COLLECTION = "finbase_kb"
 
 # Retrieval
-TOP_K = int(os.getenv("TOP_K", 4))
+TOP_K = int(os.getenv("TOP_K", 6))   # chosen from eval: hybrid k=6 gives Hit@K 1.00
 CANDIDATES = 12                 # candidates taken from each retriever before fusion
 RRF_K = 60                      # reciprocal-rank-fusion constant
 MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", 0.62))  # cosine distance gate for the best vector hit

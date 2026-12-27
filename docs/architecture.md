@@ -16,7 +16,7 @@ flowchart TB
     RW --> KS[BM25 top-12]
     V --> VS
     B --> KS
-    VS --> F[Reciprocal Rank Fusion<br/>top-4]
+    VS --> F[Reciprocal Rank Fusion<br/>top-6]
     KS --> F
     F --> G{Relevance gate<br/>best cosine distance ≤ 0.62?}
     G -- no --> NF[Fixed 'not found' reply<br/>LLM not called]

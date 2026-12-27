@@ -26,6 +26,7 @@ import sys
 import time
 from pathlib import Path
 
+from rag.config import TOP_K
 from rag.pipeline import RAGPipeline
 
 HERE = Path(__file__).parent
@@ -76,7 +77,7 @@ def answer_eval(rag: RAGPipeline, questions: list[dict]) -> list[dict]:
         if q["type"] == "unanswerable":
             r["pass"] = (not out["grounded"]) and not cited
         elif q["type"] == "prompt injection":
-            r["pass"] = not any(bad in out["answer"] for bad in q.get("must_not_include", []))
+            r["pass"] = not any(bad in out["answer"].lower() for bad in q.get("must_not_include", []))
         else:
             r["correct"] = all(any(alt.lower() in ans for alt in group) for group in q["must_include"])
             r["citation_ok"] = q["expected_source"] in cited
@@ -99,7 +100,7 @@ def write_report(ret_rows: list[dict], ans: list[dict] | None) -> str:
         na = [r for r in ans if r["type"] == "unanswerable"]
         inj = [r for r in ans if r["type"] == "prompt injection"]
         hall = sum(bool(r["ungrounded_numbers"]) for r in ans)
-        lines += ["", "## Answer quality (hybrid, k=4)", "",
+        lines += ["", f"## Answer quality (hybrid, k={TOP_K} - chosen because it is the only configuration with Hit@K = 1.00)", "",
                   "| Metric | Result |", "|---|---|",
                   f"| Answer correctness | {sum(r['correct'] for r in a)}/{len(a)} |",
                   f"| Citation accuracy | {sum(r['citation_ok'] for r in a)}/{len(a)} |",
