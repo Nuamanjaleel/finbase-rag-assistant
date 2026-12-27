@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers>=3.0.0
+chromadb
+pypdf
+groq
+python-dotenv
+pydantic
+streamlit
+fastapi
+uvicorn
+pytest
+pysqlite3-binary; sys_platform == "linux"
