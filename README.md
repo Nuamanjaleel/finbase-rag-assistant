@@ -2,7 +2,7 @@
 
 An AI customer-support assistant for **FinBase** that answers questions **only** from the six official policy PDFs (fixed deposits, UPI and payments, credit cards, savings accounts, personal loans, KYC and security). Every answer shows the source document, section and page, and the assistant says clearly when the answer is not in the knowledge base.
 
-**Live demo:** _added after deployment_
+**Live demo:** https://finbase-rag-nuaman.streamlit.app/
 **Video walkthrough:** _added after recording_
 
 ## Features
