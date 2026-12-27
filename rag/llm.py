@@ -6,7 +6,7 @@ import time
 
 from groq import Groq
 
-from .config import GROQ_FALLBACK_MODEL, GROQ_MODEL
+from .config import GROQ_FALLBACK_MODELS, GROQ_MODEL
 
 NOT_FOUND = ("I couldn't find this information in the FinBase knowledge base. "
              "Please contact FinBase customer support for help with this question.")
@@ -46,7 +46,7 @@ def client() -> Groq:
 def _chat(messages: list[dict], json_mode: bool = False, retries: int = 3) -> str:
     """Call the LLM with exponential backoff. If the main model is rate-limited
     (Groq free tier), switch to the fallback model, which has its own separate limit."""
-    models = [GROQ_MODEL] + ([GROQ_FALLBACK_MODEL] if GROQ_FALLBACK_MODEL and GROQ_FALLBACK_MODEL != GROQ_MODEL else [])
+    models = list(dict.fromkeys([GROQ_MODEL, *GROQ_FALLBACK_MODELS]))
     kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
     last_error = None
     for model in models:
@@ -56,8 +56,9 @@ def _chat(messages: list[dict], json_mode: bool = False, retries: int = 3) -> st
                 return r.choices[0].message.content.strip()
             except Exception as e:  # noqa: BLE001
                 last_error = e
-                if type(e).__name__ == "RateLimitError":
-                    break  # don't wait out the limit - move to the fallback model now
+                name = type(e).__name__
+                if name in ("RateLimitError", "NotFoundError", "BadRequestError"):
+                    break  # rate-limited or model unavailable: move to the next model now
                 if attempt < retries - 1:
                     time.sleep(2 ** attempt * 2)
     raise last_error

@@ -98,8 +98,8 @@ The first start downloads the embedding model (~90 MB) and builds the index (abo
 | `GROQ_API_KEY` | yes | - | LLM access (Streamlit Cloud: put it in **Secrets**) |
 | `GROQ_MODEL` | no | `openai/gpt-oss-120b` | LLM model |
 | `EMBEDDING_MODEL` | no | `all-MiniLM-L6-v2` | Embedding model |
-| `TOP_K` | no | `6` |
-| `GROQ_FALLBACK_MODEL` | no | `openai/gpt-oss-20b` (used automatically if the main model is rate-limited) | Chunks sent to the LLM |
+| `TOP_K` | no | `6` | Chunks sent to the LLM |
+| `GROQ_FALLBACK_MODELS` | no | `openai/gpt-oss-20b,llama-3.3-70b-versatile,...` | Models tried in order if the main one is rate-limited |
 | `MAX_DISTANCE` | no | `0.62` | Relevance gate (cosine distance) |
 | `VECTOR_DB_PATH` | no | `./vector_store` | ChromaDB folder |
 
